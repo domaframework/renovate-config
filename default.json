@@ -1,41 +1,57 @@
 {
-  "extends": ["config:best-practices", ":automergeMinor"],
+  "extends": [
+    "config:best-practices",
+    "helpers:pinGitHubActionDigestsToSemver",
+    ":automergeMinor",
+    ":disableRateLimiting"
+  ],
   "ignorePaths": [
     "docs/**"
   ],
   "labels": [
     "dependencies"
   ],
+  "vulnerabilityAlerts": {
+    "description": "Security updates skip the waiting period, so leave the merge to a person.",
+    "automerge": false
+  },
   "packageRules": [
     {
+      "description": "Wait before proposing a new release, so that a compromised one is likely to be found first. Set here because the 3 days that config:best-practices sets for npm would override a top-level value.",
+      "matchUpdateTypes": ["major", "minor", "patch", "digest", "pinDigest"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "These datasources may give no release date, which would hold the updates forever. Propose the updates, but leave the merge to a person.",
+      "matchDatasources": ["java-version", "docker"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": false
+    },
+    {
+      "description": "Actions pinned to a branch or a tag that is not a version (such as beta) do not fit the versioning of helpers:pinGitHubActionDigestsToSemver. Without this rule no release date is found, which would hold the updates forever.",
+      "matchDatasources": ["github-digest"],
+      "versioning": "exact",
+      "extractVersion": "^(?<version>.+)$"
+    },
+    {
       "groupName": "io.quarkus",
-      "packagePatterns": [
-        "^io.quarkus:"
-      ]
+      "matchPackageNames": ["/^io.quarkus:/"]
     },
     {
       "groupName": "org.jetbrains.kotlin",
-      "packagePatterns": [
-        "^org.jetbrains.kotlin"
-      ]
+      "matchPackageNames": ["/^org.jetbrains.kotlin/"]
     },
     {
       "groupName": "org.junit.jupiter",
-      "packagePatterns": [
-        "^org.junit.jupiter:"
-      ]
+      "matchPackageNames": ["/^org.junit.jupiter:/"]
     },
     {
       "groupName": "org.seasar.doma:doma",
-      "packagePatterns": [
-        "^org.seasar.doma:doma-(core|mock|kotlin|processor|slf4j|template)"
-      ]
+      "matchPackageNames": ["/^org.seasar.doma:doma-(core|mock|kotlin|processor|slf4j|template)/"]
     },
     {
       "groupName": "io.quarkiverse.doma:quarkus-doma",
-      "packagePatterns": [
-        "^io.quarkiverse.doma:quarkus-doma"
-      ]
+      "matchPackageNames": ["/^io.quarkiverse.doma:quarkus-doma/"]
     },
     {
       "matchPackageNames": ["com.google.googlejavaformat:google-java-format"],
